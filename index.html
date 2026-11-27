@@ -91,7 +91,7 @@ body[data-view="neck"] .control-row{display:contents}
 #controls #play{display:inline-grid;place-items:center;width:max-content;min-width:68px;font-weight:550}
 #play .pause-width,#play svg{grid-area:1/1}
 #play .pause-width{visibility:hidden;white-space:pre}
-#controls #play svg{width:30px;height:30px;fill:currentColor}
+#controls #play svg{width:22px;height:22px;fill:currentColor}
 #play path{display:none}
 #play[data-icon=play] .icon-play,#play[data-icon=pause] .icon-pause,#play[data-icon=stop] .icon-stop{display:block}
 #controls #speed{width:calc(4ch + 15px);padding:0 3px;font-variant-numeric:tabular-nums;text-align:center}
@@ -107,6 +107,22 @@ body[data-view="neck"] .control-row{display:contents}
 #originalTempo{text-align:center;margin:8px 0 0;font-size:14px}#speedTitle{margin-bottom:8px}
 #volumeTitle:focus,#speedTitle:focus{outline:none}
 #play .pause-width{width:4.6em}
+
+.tempo-footer{display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:center}
+#originalTempo{font-size:18px;font-weight:600;margin:0;text-align:center}
+#volumeDialog,#volumeDialog *{-webkit-tap-highlight-color:transparent}
+#volumeDialog input[type=range]{-webkit-appearance:none;appearance:none;background:transparent;height:36px}
+#volumeDialog input[type=range]::-webkit-slider-runnable-track{height:5px;background:#9cb9b0;border-radius:4px}
+#volumeDialog input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:23px;height:23px;border-radius:50%;background:#176f67;margin-top:-9px}
+.bar-picker{position:relative}
+#barMoves:not([hidden]){display:flex;position:absolute;bottom:calc(100% + 3px);left:50%;transform:translateX(-50%);gap:3px;padding:3px;background:white;border:1px solid #aabbb1;border-radius:8px;box-shadow:0 2px 8px #172e3133;z-index:4}
+#controls #barMoves button{min-width:42px}
+html[data-turn="180"] #screen{transform-origin:center;transform:rotate(180deg);padding:env(safe-area-inset-bottom) max(8px,env(safe-area-inset-left)) env(safe-area-inset-top) max(8px,env(safe-area-inset-right))}
+html[data-turn="180"] dialog[open]{transform:rotate(180deg)}
+@media(orientation:portrait){
+ html[data-turn="-90"] #screen{inset:100% auto auto 0;transform-origin:0 0;transform:rotate(-90deg);padding:env(safe-area-inset-left) max(8px,env(safe-area-inset-top)) env(safe-area-inset-right) max(8px,env(safe-area-inset-bottom))}
+ html[data-turn="-90"] dialog[open]{transform:translate(-50%,-50%) rotate(-90deg)}
+}
 </style><!-- VexFlow 4.2.5 license
 Vex Flow - A JavaScript library for rendering music notation.
 Copyright (c) 2010 Mohit Muthanna Cheppudira
@@ -134,13 +150,13 @@ THE SOFTWARE.
 <button id="open" class="primary">Open File</button><input type="file" accept=".json,application/json" id="file" hidden>
 <div id="filename">No JSON file selected</div><div class="views"><button disabled data-view="tab">Show Tab</button><button disabled data-view="neck">Show Fingerboard</button></div></div></section>
 <div id="practice"><div id="score" aria-label="Four-string bass tablature"></div><section id="neckPanel"><div class="neck-workspace"><div class="neck-console"><div class="neck-chord"><div id="chordLeft"><button id="wholeNeck" aria-pressed="false" title="Show open strings through fret 24">Full neck</button></div><div id="neckChord" class="neck-chord-value" aria-live="polite">—</div><div id="chordActions"><button id="chordPlay" title="Play or stop" aria-label="Play">▶</button><button id="sectionPrev" title="Previous chord section" aria-label="Previous chord section">≪</button><button id="sectionNext" title="Next chord section" aria-label="Next chord section">≫</button><button id="sectionSelect" aria-pressed="false">Select</button><select id="sectionCount" aria-label="Number of chord sections to select together" title="Number of chord sections"><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option></select><button id="neckLoop" type="button" aria-label="Loop range" aria-pressed="false" title="Loop range: off"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10a8 8 0 1 0-1 7M20 4v6h-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div></div></div><div class="neck"><div class="opens" id="opens"></div><div class="neck-scroll" id="neckScroll"><div class="frets" id="frets"></div></div></div></div></section>
-<nav id="controls" aria-label="Practice controls"><div class="control-row"><button data-view="home">TOP</button><button id="switchView">Fingerboard</button><button class="primary tabOnly" id="play" aria-label="Play" data-icon="play"><span class="pause-width" aria-hidden="true">Ⅱ Pause</span><svg viewBox="0 0 32 32" aria-hidden="true"><path class="icon-play" d="M7 3l23 13L7 29z"/><path class="icon-pause" d="M6 4h7v24H6zm13 0h7v24h-7z"/><path class="icon-stop" d="M5 5h22v22H5z"/></svg></button><button class="tabOnly" id="tabLoop" type="button" aria-label="Loop range" aria-pressed="false" title="Loop range: off"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10a8 8 0 1 0-1 7M20 4v6h-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button id="rewind" class="rewind" title="Return to start and clear selection" aria-label="Return to start"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4v16M19 5L8 12l11 7Z" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button>
+<nav id="controls" aria-label="Practice controls"><div class="control-row"><button data-view="home">TOP</button><button id="switchView">Fingerboard</button><button class="primary" id="play" aria-label="Play" data-icon="play"><span class="pause-width" aria-hidden="true">Ⅱ Pause</span><svg viewBox="0 0 32 32" aria-hidden="true"><path class="icon-play" d="M7 3l23 13L7 29z"/><path class="icon-pause" d="M6 4h7v24H6zm13 0h7v24h-7z"/><path class="icon-stop" d="M5 5h22v22H5z"/></svg></button><button class="tabOnly" id="tabLoop" type="button" aria-label="Loop range" aria-pressed="false" title="Loop range: off"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10a8 8 0 1 0-1 7M20 4v6h-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button id="rewind" class="rewind" title="Return to start and clear selection" aria-label="Return to start"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4v16M19 5L8 12l11 7Z" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button>
 <div class="readout"><span>BPM</span><button id="speed" aria-haspopup="dialog" aria-label="Playback tempo">—</button></div>
-<div class="readout"><span>Bar</span><output id="selectionMeasure" aria-label="Current bar">1</output></div>
+<div class="readout"><span>Bar</span><div class="bar-picker"><button id="selectionMeasure" aria-label="Current bar" aria-expanded="false" aria-controls="barMoves">1</button><div id="barMoves" hidden><button id="prevBar" aria-label="Previous bar">&lt;&lt;</button><button id="nextBar" aria-label="Next bar">&gt;&gt;</button></div></div></div>
 </div><div class="control-row"><label><input type="checkbox" id="metronome" aria-label="Metronome">M</label><label><input type="checkbox" id="chordAudio" aria-label="Chord playback">C</label><label><input type="checkbox" id="countIn" aria-label="Count-in">In</label>
 <button id="swing" aria-pressed="false">Swing</button><button id="volumeButton">Volume</button><label class="tabOnly">Layout <select id="measuresPerRow"><option value="2">2 bars</option><option value="1">1 bar</option></select></label></div></nav></div></main>
 <div id="status" role="status"></div></div><dialog id="volumeDialog" aria-labelledby="volumeTitle"><h2 id="volumeTitle" tabindex="-1" autofocus>Volume</h2><div class="volume-sliders"><label>Bass volume <input id="volume" class="range" type="range" min="0" max="100" value="65"></label><label>Click volume <input id="metroVolume" class="range" type="range" min="0" max="100" value="50"></label><label>Chord volume <input id="chordVolume" class="range" type="range" min="0" max="100" value="45"></label></div><button id="volumeClose">Close</button></dialog>
-<dialog id="speedDialog" aria-labelledby="speedTitle"><h2 id="speedTitle" tabindex="-1" autofocus>Playback Tempo</h2><div class="rates"><button data-ratio="0.25">25%</button><button data-ratio="0.5">50%</button><button data-ratio="0.75">75%</button><button data-ratio="1.0">100%</button><button data-ratio="1.25">125%</button><button id="customBpm">Custom BPM</button></div><button id="closeSpeed">Close</button><p id="originalTempo"></p></dialog><dialog id="tempoDialog" aria-labelledby="tempoTitle"><div class="tempoPanel"><div><h2 id="tempoTitle">Custom BPM</h2><p>Range: 10–300 BPM</p><output id="digits"></output><button id="cancelBpm">Cancel</button></div><div id="pad"><button>1</button><button>2</button><button>3</button><button>4</button><button>5</button><button>6</button><button>7</button><button>8</button><button>9</button><button>⌫</button><button>0</button><button>Set</button></div></div></dialog><!-- Music font Bravura, https://github.com/steinbergmedia/bravura
+<dialog id="speedDialog" aria-labelledby="speedTitle"><h2 id="speedTitle" tabindex="-1" autofocus>Playback Tempo</h2><div class="rates"><button data-ratio="0.25">25%</button><button data-ratio="0.5">50%</button><button data-ratio="0.75">75%</button><button data-ratio="1.0">100%</button><button data-ratio="1.25">125%</button><button id="customBpm">Custom BPM</button></div><div class="tempo-footer"><button id="closeSpeed">Close</button><p id="originalTempo"></p></div></dialog><dialog id="tempoDialog" aria-labelledby="tempoTitle"><div class="tempoPanel"><div><h2 id="tempoTitle">Custom BPM</h2><p>Range: 10–300 BPM</p><output id="digits"></output><button id="cancelBpm">Cancel</button></div><div id="pad"><button>1</button><button>2</button><button>3</button><button>4</button><button>5</button><button>6</button><button>7</button><button>8</button><button>9</button><button>⌫</button><button>0</button><button>Set</button></div></div></dialog><!-- Music font Bravura, https://github.com/steinbergmedia/bravura
 Copyright © 2026, Steinberg Media Technologies GmbH (http://www.steinberg.net/),
 with Reserved Font Name "Bravura".
 
@@ -780,7 +796,7 @@ function placeChordLabels(plans){
 }
 function drawRehearsalMarks(plans,context){
  for(const p of plans){const mark=currentTrack().rehearsalMarks?.find(m=>m.tick===p.t);if(!mark)continue;
-  context.save();context.setFont('sans-serif',14,'bold');const width=context.measureText(mark.text).width+12,height=25,x=p.stave.getX(),number=p.measureLabel.getBBox();
+  context.save();context.setFont('sans-serif',14,'bold');const width=context.measureText(mark.text).width+12,height=25,x=p.stave.getX(),number=p.measureLabel?.getBBox()??{y:p.stave.getYForTopText(0)-12};
   const obstacles=plans.filter(q=>q.rowIndex===p.rowIndex).flatMap(q=>q.events.map(e=>e.chordAnnotation?.getSVGElement()?.querySelector('text')).filter(Boolean).map(t=>t.getBBox()));
   const bottom=chordClearBottom({x,width,height},number.y-6,obstacles),y=bottom-height;
   const group=context.openGroup('rehearsal-mark');p.rehearsalLabel=group;context.setFillStyle('white');context.fillRect(x,y,width,height);context.setStrokeStyle('#314944');context.setLineWidth(1.5);context.beginPath();context.moveTo(x,y);context.lineTo(x+width,y);context.lineTo(x+width,y+height);context.lineTo(x,y+height);context.closePath();context.stroke();context.setFillStyle('#243d37');context.fillText(mark.text,x+6,y+18);context.closeGroup();context.restore();
@@ -789,6 +805,7 @@ function drawRehearsalMarks(plans,context){
 function renderScore(){
  items=scoreEvents();scoreLayouts=[];scoreRevision++;
  const host=$('score'),top=host.scrollTop;
+ renderedScoreWidth=host.clientWidth;
  try{
  const plans=notationMeasures().map(plan=>buildVexMeasure(plan)),available=Math.max(760,host.clientWidth-24),rows=[];
  const perRow=$('measuresPerRow').value==='1'?1:2;
@@ -805,8 +822,13 @@ function renderScore(){
  if(j===0){const clef=new VF.Clef('tab','small');clef.clef={...clef.clef,line:1.5};stave.addModifier(clef);}
  const prev=plans[p.index-1];if(!prev||prev.m.num!==p.m.num||prev.m.den!==p.m.den)stave.addModifier(new BassTimeSignature(p.m.num+'/'+p.m.den));
  stave.setContext(context).draw();
- context.save();context.setFont(stave.textFont);context.setFillStyle('#a7b2ae');
- const measureText=String(p.number??p.index+1);p.measureLabel=context.openGroup('measure-number');context.fillText(measureText,stave.getX()-context.measureText(measureText).width/2,stave.getYForTopText(0)+3);context.closeGroup();context.restore();for(const e of p.events)e.vf.setStave(stave);
+ if(j===0){
+  context.save();context.setFont('sans-serif',12,'bold');context.setFillStyle('#42544f');
+  p.measureLabel=context.openGroup('measure-number');
+  context.fillText(String(p.number??p.index+1),stave.getX(),stave.getYForTopText(0)+3);
+  context.closeGroup();context.restore();
+ }
+ for(const e of p.events)e.vf.setStave(stave);
  p.formatter.formatToStave(p.voices||[p.voice],stave);restoreRestPositions(p.events,stave);for(const voice of p.voices||[p.voice])voice.draw(context,stave);for(const beam of p.beams)beam.setContext(context).draw();for(const tuple of p.tuplets)drawTabTuplet(tuple,context);
  scoreLayouts.push({...p,systemRect:{x:0,y:ri*rowHeight*scale,w:width*scale,h:rowHeight*scale},onsets:p.events.map(e=>e.tick)});x+=w;
  });context.closeGroup();});
@@ -840,17 +862,18 @@ function renderScore(){
 }
 function installVexInteractions(plans){
  const host=$('engineInteractions');
+ tapRows=[];
  for(const p of plans)for(const e of p.events){
  if(e.hidden)continue;
  const entries=e.rest?[{id:e.restId,y:e.vf.getYs()[0],label:'Rest'}]:e.notes.map((n,i)=>({id:n.id,y:e.vf.getYs()[i],label:`${noteName(pitch(n))} · ${n.pos?'String '+(n.pos.s+1)+', fret '+n.pos.f:'No playable position'}`}));
- for(const entry of entries){if(entry.id===undefined)continue;const item=items.find(n=>n.id===entry.id);if(!item)continue;const button=document.createElement('button');button.className='note engine-hit'+(selection.length&&selected(item)?(selection.length>1?' selected range-selected':' selected'):'')+(selection.includes(entry.id)?' endpoint':'');button.dataset.id=entry.id;button.dataset.onset=e.tick;button.setAttribute('aria-label',entry.label);button.title=entry.label;Object.assign(button.style,{left:e.vf.getAbsoluteX()-5+'px',top:entry.y-8+'px',width:Math.max(20,e.vf.getGlyphWidth()+10)+'px',height:'16px'});button.onclick=ev=>selectNote(entry.id,ev.shiftKey,ev.metaKey);button.onkeydown=ev=>{if(ev.key==='Enter'){ev.preventDefault();selectNote(entry.id,ev.shiftKey,ev.metaKey);}};host.append(button);}
+ for(const entry of entries){if(entry.id===undefined)continue;const item=items.find(n=>n.id===entry.id);if(!item)continue;const button=document.createElement('button');button.className='note engine-hit'+(selection.length&&selected(item)?(selection.length>1?' selected range-selected':' selected'):'')+(selection.includes(entry.id)?' endpoint':'');button.dataset.id=entry.id;button.dataset.onset=e.tick;button.setAttribute('aria-label',entry.label);button.title=entry.label;Object.assign(button.style,{left:e.vf.getAbsoluteX()-5+'px',top:entry.y-8+'px',width:Math.max(20,e.vf.getGlyphWidth()+10)+'px',height:'16px'});recordTap(p,e.vf.getAbsoluteX(),entry.y,entry.id);button.onclick=ev=>selectNote(entry.id,ev.shiftKey,ev.metaKey);button.onkeydown=ev=>{if(ev.key==='Enter'){ev.preventDefault();selectNote(entry.id,ev.shiftKey,ev.metaKey);}};host.append(button);}
  }
  for(const p of plans)for(const e of p.events)for(const group of e.graceGroups||[])group.grace.forEach((vf,i)=>{
   const item=graceItem(group.note,group.note.graceNotes[i],i),button=document.createElement('button');
   button.className='note engine-hit'+(selection.includes(item.id)?' selected endpoint':'');button.dataset.id=item.id;button.dataset.onset=item.tick;
   const label=`Grace note ${noteName(pitch(item))} · ${item.pos?'String '+(item.pos.s+1)+', fret '+item.pos.f:'No playable position'}`;button.setAttribute('aria-label',label);button.title=label;
   Object.assign(button.style,{left:vf.getAbsoluteX()-3+'px',top:vf.getYs()[0]-7+'px',width:Math.max(14,vf.getGlyphWidth()+6)+'px',height:'14px'});
-  button.onclick=ev=>selectNote(item.id,ev.shiftKey,ev.metaKey);button.onkeydown=ev=>{if(ev.key==='Enter'){ev.preventDefault();selectNote(item.id,ev.shiftKey,ev.metaKey);}};host.append(button);
+  recordTap(p,vf.getAbsoluteX(),vf.getYs()[0],item.id);button.onclick=ev=>selectNote(item.id,ev.shiftKey,ev.metaKey);button.onkeydown=ev=>{if(ev.key==='Enter'){ev.preventDefault();selectNote(item.id,ev.shiftKey,ev.metaKey);}};host.append(button);
  });
  if(focusId!==null)host.querySelector(`[data-id="${focusId}"]`)?.focus({preventScroll:true});
 }
@@ -923,7 +946,11 @@ function syncSectionMenu(){ $('sectionSelect').ariaPressed=String(!!sectionPract
 function startSectionPractice(){
  if(sectionPractice)return;
  let tick=displayedTick();
- sectionPractice={saved:{selection:Object.assign([...selection],{explicit:!!selection.explicit}),focusId,pausedTick,playbackTick,frozenNeck,playing},tick,range:null};
+ const hadTabRange=selection.length>1;
+ sectionPractice={saved:{selection:hadTabRange?[]:selection.slice(),focusId:hadTabRange?null:focusId,
+  pausedTick:hadTabRange?tick:pausedTick,playbackTick:hadTabRange?tick:playbackTick,
+  frozenNeck:hadTabRange?null:frozenNeck,playing},tick,range:null};
+ selection=[];focusId=null;
 }
 function toggleSectionPractice(){if(sectionPractice)endSectionPractice();else{startSectionPractice();chooseSection(0);}}
 function moveSection(direction){startSectionPractice();chooseSection(direction);}
@@ -935,8 +962,8 @@ function chooseSection(direction){
  index=Math.max(0,Math.min(starts.length-1,index+direction*count));
  let a=starts[index],b=starts[index+count]??trackEnd(),was=playing;
  stop();sectionPractice.range=[a,b];sectionPractice.tick=a;selection=[];
- let ns=notes.filter(n=>n.tick>=a&&n.tick<b);if(ns.length)selection=ns.length===1?[ns[0].id]:[ns[0].id,ns.at(-1).id];
- focusId=ns[0]?.id??null;playbackTick=a;pausedTick=a;
+ let ns=notes.filter(n=>n.tick>=a&&n.tick<b);
+ focusId=null;playbackTick=a;pausedTick=a;
  const firstEnd=starts[index+1]??trackEnd();
  frozenNeck={notes:ns.filter(n=>n.tick<firstEnd&&!n.ghost),active:[],chord:getChord(a)};render();syncSectionMenu();
  neckScrollPlan=planNeckScroll(a,b);neckScrollIndex=-1;followNeck(a);
@@ -958,7 +985,7 @@ function playbackMeasureLabel(){
 }
 function updatePlaybackMeasure(){const label=playbackMeasureLabel();if($('selectionMeasure').textContent!==label)$('selectionMeasure').textContent=label;}
 
-function updateNeckConsole(){let ch=currentChord(),name=ch?.name||'—';if($('neckChord').textContent!==name)$('neckChord').textContent=name;let label=$('play').getAttribute('aria-label');$('chordPlay').textContent=playing?(selection.length?'■':'Ⅱ'):'▶';$('chordPlay').setAttribute('aria-label',label);}
+function updateNeckConsole(){let ch=currentChord(),name=ch?.name||'—';if($('neckChord').textContent!==name)$('neckChord').textContent=name;let label=$('play').getAttribute('aria-label');$('chordPlay').textContent=playing?(selection.length||sectionPractice?'■':'Ⅱ'):'▶';$('chordPlay').setAttribute('aria-label',label);}
 let frozenNeck=null,lastNeckState=null;
 let neckPaintKey='',neckCells=null,neckVisible=true,scoreVisible=true;
 function selectionFretOverlay(){
@@ -1125,7 +1152,7 @@ function ornamentEvents(a,b,speed){
  return events;
 }
 function eventPitch(event){return event.absolutePitch?event.n.pitch:soundingPitch(event.n);}
-async function play(){if(playing||playPending){if(playing&&!selection.length)pausePlayback();else stop(playing);return;}cancelPreview();let request=++playRequest;playPending=true;try{await audioReady();}catch(e){if(request===playRequest){playPending=false;$('status').textContent=e.message;}return;}if(request!==playRequest)return;playPending=false;if(playing)return;frozenNeck=null;neckPaintKey='';prepareSwing();let [a,b]=bounds(),speed=playbackRate(),resumeTick=!selection.length?pausedTick:null;pausedTick=null;playStart=tickSeconds(a);playEnd=tickSeconds(b);cycleEvents=ornamentEvents(a,b,speed);applyTechniques(cycleEvents,a,b,speed);cycleEvents.push(...metronomeTicks(a,b).map(tick=>({metronome:true,time:(tickSeconds(tick)-playStart)/speed})));cycleEvents.push(...chordEvents(a,b,speed));cycleEvents.sort((a,b)=>a.time-b.time);let length=(playEnd-playStart)/speed;if(!(length>0))return;playing=true;neckScrollPlan=planNeckScroll(a,b);neckScrollIndex=-1;followNeck(resumeTick??a);if(scoreVisible){const tick=resumeTick??a;scrollScoreToLayout(scoreLayouts.find(m=>tick>=m.t&&tick<m.e),true);}let resumeOffset=resumeTick===null?0:Math.max(0,(tickSeconds(resumeTick)-playStart)/speed);let count=$('countIn').checked&&resumeTick===null?countInPlan(a,speed):null,countStart=ctx.currentTime+.07;playOrigin=countStart+(count?.duration||0)-resumeOffset;if(count)for(let i=0;i<count.beats;i++)clickSound(countStart+i*count.step,true);scheduleIndex=0;let cycle=0;setPlayIcon(selection.length?'Stop':'Pause',selection.length?'stop':'pause');function schedule(){if(!cycleEvents.length)return;let horizon=ctx.currentTime+.12,guard=0;while(playing&&guard++<10000){if(scheduleIndex>=cycleEvents.length){if(!loopEnabled)break;cycle++;scheduleIndex=0;}let event=cycleEvents[scheduleIndex],when=playOrigin+cycle*length+event.time;if(when>horizon)break;
+async function play(){if(playing||playPending){if(playing&&!selection.length&&!sectionPractice)pausePlayback();else stop(playing);return;}cancelPreview();let request=++playRequest;playPending=true;try{await audioReady();}catch(e){if(request===playRequest){playPending=false;$('status').textContent=e.message;}return;}if(request!==playRequest)return;playPending=false;if(playing)return;frozenNeck=null;neckPaintKey='';prepareSwing();let [a,b]=bounds(),speed=playbackRate(),resumeTick=!selection.length&&!sectionPractice?pausedTick:null;pausedTick=null;playStart=tickSeconds(a);playEnd=tickSeconds(b);cycleEvents=ornamentEvents(a,b,speed);applyTechniques(cycleEvents,a,b,speed);cycleEvents.push(...metronomeTicks(a,b).map(tick=>({metronome:true,time:(tickSeconds(tick)-playStart)/speed})));cycleEvents.push(...chordEvents(a,b,speed));cycleEvents.sort((a,b)=>a.time-b.time);let length=(playEnd-playStart)/speed;if(!(length>0))return;playing=true;neckScrollPlan=planNeckScroll(a,b);neckScrollIndex=-1;followNeck(resumeTick??a);if(scoreVisible){const tick=resumeTick??a;scrollScoreToLayout(scoreLayouts.find(m=>tick>=m.t&&tick<m.e),true);}let resumeOffset=resumeTick===null?0:Math.max(0,(tickSeconds(resumeTick)-playStart)/speed);let count=$('countIn').checked&&resumeTick===null?countInPlan(a,speed):null,countStart=ctx.currentTime+.07;playOrigin=countStart+(count?.duration||0)-resumeOffset;if(count)for(let i=0;i<count.beats;i++)clickSound(countStart+i*count.step,true);scheduleIndex=0;let cycle=0;setPlayIcon(selection.length||sectionPractice?'Stop':'Pause',selection.length||sectionPractice?'stop':'pause');function schedule(){if(!cycleEvents.length)return;let horizon=ctx.currentTime+.12,guard=0;while(playing&&guard++<10000){if(scheduleIndex>=cycleEvents.length){if(!loopEnabled)break;cycle++;scheduleIndex=0;}let event=cycleEvents[scheduleIndex],when=playOrigin+cycle*length+event.time;if(when>horizon)break;
 if(cycle===0&&event.time<resumeOffset){let remaining=event.time+(event.duration||0)-resumeOffset;scheduleIndex++;if(remaining>0){if(event.chord)epSound(event.chord,countStart,remaining);else if(event.n){let art={...event.art};if(art.slideEnd)art.slideEnd-=resumeOffset-event.time;if(Number.isFinite(art.slideBegin))art.slideBegin=Math.max(0,art.slideBegin-(resumeOffset-event.time));if(art.slideDown)art.slideStart=Math.max(0,(art.slideStart||0)-(resumeOffset-event.time));if(Number.isFinite(art.slideDownEnd))art.slideDownEnd=Math.max(0,art.slideDownEnd-(resumeOffset-event.time));sound(eventPitch(event),countStart,remaining,noteVelocity(event.n),noteArt(event.n,art));}}continue;}
 if(event.chord)epSound(event.chord,Math.max(ctx.currentTime,when),event.duration);else if(event.metronome)clickSound(Math.max(ctx.currentTime,when));else sound(eventPitch(event),Math.max(ctx.currentTime,when),event.duration,noteVelocity(event.n),noteArt(event.n,event.art));scheduleIndex++;}}schedule();timer=setInterval(schedule,25);
 let starts=[...new Set(notes.map(n=>n.tick))].sort((x,y)=>x-y),nextStarts=new Map(starts.map((t,i)=>[t,starts[i+1]??b])),highlightEnds=new Map(notes.map(n=>{let end=Math.min(n.tick+n.duration,nextStarts.get(n.tick),b),span=Math.max(0,(tickSeconds(end)-tickSeconds(n.tick))/speed);return [n.id,tickSeconds(end)-Math.min(.08,span*.25)*speed];}));
@@ -1157,7 +1184,7 @@ let wholeNeck=false,normalNeckScroll=0,loopEnabled=false;
 function showView(view){
  if(view!=='home'&&!song)return;
  if(view==='home'&&song)stop();
- document.body.dataset.view=view;scoreVisible=view==='tab';neckVisible=view==='neck';
+ setBarMenu(false);document.body.dataset.view=view;scoreVisible=view==='tab';neckVisible=view==='neck';
  $('switchView').textContent=scoreVisible?'Fingerboard':'Tab';
  if(scoreVisible){scrollScoreToLayout(scoreLayouts.find(b=>displayedTick()>=b.t&&displayedTick()<b.e),true);}
  if(neckVisible){neckPaintKey='';paintNeck();neckScrollIndex=-1;followNeck(displayedTick());}
@@ -1175,20 +1202,64 @@ $('file').onchange=async e=>{
  }catch(error){$('status').textContent='Could not open the file: '+error.message;}
  finally{e.target.value='';}
 };
-$('play').onclick=$('chordPlay').onclick=play;
+$('play').onclick=$('chordPlay').onclick=()=>{
+ if(!playing&&!playPending)$('screen').scrollTop=0;
+ play();
+};
+function setBarMenu(open){
+ $('barMoves').hidden=!open;$('selectionMeasure').setAttribute('aria-expanded',String(open));
+}
+$('selectionMeasure').onclick=()=>setBarMenu($('barMoves').hidden);
+function moveBar(direction){
+ const list=bars(),tick=displayedTick();
+ const index=list.findIndex(b=>tick>=b.t&&tick<b.e);
+ const target=Math.max(0,Math.min(list.length-1,(index<0?list.length-1:index)+direction));
+ if(!list.length||target===index)return;
+ const resume=playing;
+ stop();sectionPractice=null;syncSectionMenu();selection=[];focusId=null;
+ playbackTick=pausedTick=list[target].t;
+ const segment=chordSegmentAt(playbackTick);
+ frozenNeck={notes:notes.filter(n=>n.tick>=segment.start&&n.tick<segment.end&&!n.ghost),active:[],chord:getChord(playbackTick)};
+ render();scrollScoreToLayout(scoreLayouts[target],true);
+ neckScrollPlan=planNeckScroll(playbackTick,trackEnd());neckScrollIndex=-1;followNeck(playbackTick);
+ if(resume)play();
+}
+$('prevBar').onclick=()=>moveBar(-1);
+$('nextBar').onclick=()=>moveBar(1);
 $('rewind').onclick=rewindSong;
 $('tabLoop').onclick=$('neckLoop').onclick=()=>{
  loopEnabled=!loopEnabled;
  for(const id of ['tabLoop','neckLoop']){$(id).setAttribute('aria-pressed',String(loopEnabled));$(id).title='Loop range: '+(loopEnabled?'on':'off');}
  if(playing){stop();play();}
 };
-$('score').addEventListener('click',e=>{
- if(e.target.closest('.engine-hit')||(!selection.length&&!sectionPractice))return;
+let tapRows=[];
+function recordTap(plan,x,y,id){
+ const row=tapRows[plan.rowIndex]??={top:plan.rowTop,points:[]};
+ row.points.push({x,y,id});
+}
+$('score').addEventListener('click',event=>{
+ if(event.target.closest('.engine-hit'))return;
+ const svg=$('engineCanvas')?.querySelector('svg'),matrix=svg?.getScreenCTM();
+ if(!matrix)return;
+ const point=svg.createSVGPoint();point.x=event.clientX;point.y=event.clientY;
+ const local=point.matrixTransform(matrix.inverse());
+ const row=tapRows.filter(Boolean).findLast(r=>r.top<=local.y);
+ if(!row||local.y>=row.top+(currentTrack().rehearsalMarks?.length?220:184))return;
+ let best=null,dx=Infinity,dy=Infinity;
+ for(const p of row.points){
+  const x=Math.abs(local.x-p.x),y=Math.abs(local.y-p.y);
+  if(x<=16&&(x<dx||(x===dx&&y<dy))){best=p;dx=x;dy=y;}
+ }
+ if(best)selectNote(best.id,event.shiftKey,event.metaKey);
+});
+$('screen').addEventListener('click',event=>{
+ if(!scoreVisible||!selection.length||event.composedPath().includes($('score')))return;
+ if(event.target.closest('button,select,input,label,.bar-picker'))return;
  sectionPractice=null;syncSectionMenu();stop();selection=[];focusId=null;render();
 });
 $('swing').onclick=toggleSwing;
 $('sectionSelect').onclick=toggleSectionPractice;
-$('sectionCount').onchange=()=>{if(sectionPractice)chooseSection(0);};
+$('sectionCount').onchange=()=>{if(sectionPractice||selection.length>1){startSectionPractice();chooseSection(0);}};
 $('sectionPrev').onclick=()=>moveSection(-1);$('sectionNext').onclick=()=>moveSection(1);
 $('wholeNeck').onclick=toggleWholeNeck;
 $('volumeButton').onclick=()=>{ $('volumeDialog').showModal(); $('volumeTitle').focus({preventScroll:true}); };
@@ -1243,11 +1314,27 @@ $('tempoDialog').addEventListener('close',()=>{$('pad').lastElementChild.disable
 $('pad').onclick=e=>{if(e.target.tagName==='BUTTON')keypad(e.target.textContent);};
 $('cancelBpm').onclick=()=>$('tempoDialog').close();
 $('tempoDialog').onkeydown=e=>{if(/^\d$/.test(e.key)||e.key==='Backspace'){e.preventDefault();keypad(e.key==='Backspace'?'⌫':e.key);}};
-let resizeTimer;
-window.addEventListener('resize',()=>{clearTimeout(resizeTimer);resizeTimer=setTimeout(()=>{if(song)renderScore();},120);});
+let resizeTimer,renderedScoreWidth=0;
+window.addEventListener('resize',()=>{clearTimeout(resizeTimer);resizeTimer=setTimeout(()=>{if(song&&renderedScoreWidth!==$('score').clientWidth)renderScore();},120);});
 window.addEventListener('blur',endAllFrets);
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&song)stop();});
 document.addEventListener('dblclick',event=>event.preventDefault(),{passive:false});
-buildNeck();showView('home');
+function fixLandscapeDirection(){
+ const orientation=window.screen?.orientation;
+ const portrait=window.matchMedia('(orientation:portrait)');
+ const angle=()=>Number(orientation?.angle??window.orientation??(portrait.matches?0:90));
+ const initial=angle(),landscapeAngle=portrait.matches?90:((initial%360)+360)%360;
+ function align(){
+  const turn=((landscapeAngle-angle())%360+360)%360;
+  document.documentElement.dataset.turn=String(turn===270?-90:turn);
+ }
+ align();orientation?.addEventListener?.('change',align);window.addEventListener('orientationchange',align);
+ window.addEventListener('resize',align);
+ if(orientation?.lock){
+  const side=portrait.matches?'landscape-primary':orientation.type;
+  document.addEventListener('pointerdown',()=>orientation.lock(side).catch(()=>{}),{once:true});
+ }
+}
+fixLandscapeDirection();buildNeck();showView('home');
 
 </script></body></html>
