@@ -56,19 +56,24 @@ h1{color:#fff;font-size:clamp(34px,7vw,72px);letter-spacing:-.065em;line-height:
 #filename{font-size:13px;margin:8px 0 16px;color:#dae7dd;overflow-wrap:anywhere}
 .views{display:flex;gap:8px;justify-content:center}.views button{background:#24483f;color:white;border-color:#8ba99e}.views button:disabled{color:#b6c8c0;border-color:#678178}
 #home button{min-height:42px}body:not([data-view="home"]) #home{display:none}
-#practice{position:relative;padding:3px 0 4px}
-body[data-view="home"] #practice,body:not([data-view="tab"]) #score{position:absolute;left:0;top:0;visibility:hidden;pointer-events:none;width:100%;height:1px;overflow:hidden}
+#practice{position:relative;padding:3px 0 4px;display:grid;grid-template-columns:minmax(0,1fr)}
+/* Both views occupy the same grid cell. The fingerboard sets its natural height. */
+#score,#neckPanel{grid-area:1/1;min-width:0}
+#controls{grid-area:2/1}
+body[data-view="home"] #practice{position:absolute;left:0;top:0;visibility:hidden;pointer-events:none;width:100%;height:1px;overflow:hidden}
 body[data-view="home"] #practice{width:calc(100% - 16px)}
-body:not([data-view="neck"]) #neckPanel,body[data-view="neck"] .tabOnly{display:none!important}
-#score{min-height:0;max-height:none;height:min(var(--two-rows,320px),calc(var(--screen) - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 49px));scrollbar-gutter:auto;overscroll-behavior:contain}
-#controls{display:flex;flex-wrap:wrap;align-items:center;gap:5px;padding:4px 0;font-size:13px;font-weight:550}
+body:not([data-view="neck"]) #neckPanel,body:not([data-view="tab"]) #score{visibility:hidden;pointer-events:none}
+body[data-view="neck"] .tabOnly{display:none!important}
+#score{min-height:0;max-height:none;height:auto;align-self:stretch;contain:size;scrollbar-gutter:auto;overscroll-behavior:contain}
+#controls{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:5px 0;font-size:16px;font-weight:550}
 #controls label,#controls>span{display:inline-flex;align-items:center;gap:3px;white-space:nowrap;font-size:inherit}
-#controls button,#controls select{font:inherit;min-width:0;width:auto;height:35px;padding:0 7px;border-radius:6px}
-#controls #play{width:auto;min-width:58px;height:35px;font-size:13px;padding:0 7px}
-#controls svg{display:block;width:18px;height:18px}#controls input{margin:0;accent-color:#176f67}#controls label:has(input){min-height:35px}
-#controls #selectionMeasure{min-width:25px;padding:5px 3px}
+#controls button,#controls select{font:inherit;min-width:0;width:auto;height:44px;padding:0 10px;border-radius:6px}
+#controls #play{width:auto;min-width:68px;height:44px;font-size:16px;padding:0 10px}
+#controls svg{display:block;width:22px;height:22px}#controls input{width:19px;height:19px;margin:0;accent-color:#176f67}#controls label:has(input){min-height:44px}
+#controls #selectionMeasure{min-width:30px;padding:7px 4px}
 #controls button[aria-pressed=true]{background:#18685c;color:white}
-#speed{max-width:87px}#status:empty{display:none}#status{position:fixed;bottom:4px;left:50%;transform:translateX(-50%);z-index:5;background:#143930;color:white;border-radius:6px;padding:5px 10px;font-size:13px}
+#controls label:has(input){min-width:42px;justify-content:center}
+#speed{max-width:110px}#status:empty{display:none}#status{position:fixed;bottom:4px;left:50%;transform:translateX(-50%);z-index:5;background:#143930;color:white;border-radius:6px;padding:5px 10px;font-size:13px}
 dialog{border:1px solid #aabbb1;border-radius:12px;max-height:94vh;overflow:auto}dialog::backdrop{background:#09241fb0}.tempoPanel{display:flex;align-items:center;gap:24px}.tempoPanel p{font-size:13px}.tempoPanel output{display:block;font-size:32px;font-weight:bold;min-height:45px;margin-bottom:8px}.tempoPanel #pad{display:grid;grid-template-columns:repeat(3,48px);gap:4px}#pad button{height:40px;padding:0}#pad button:last-child{background:#176f67;color:#fff}#rotate{display:none}
 @media(orientation:portrait){#rotate{display:grid;place-content:center;text-align:center;position:fixed;inset:0;background:#173b34;color:white;z-index:10}main,#status{visibility:hidden}}
 </style><!-- VexFlow 4.2.5 license
@@ -97,7 +102,7 @@ THE SOFTWARE.
 <main><section id="home"><div class="home-card"><h1>Bass <em>Tab</em> Player</h1>
 <button id="open" class="primary">ファイルを開く</button><input type="file" accept=".json,application/json" id="file" hidden>
 <div id="filename">JSONファイル未選択</div><div class="views"><button disabled data-view="tab">Tab譜を表示する</button><button disabled data-view="neck">Fingerboardを表示する</button></div></div></section>
-<div id="practice"><div id="score" aria-label="4弦ベースのタブ譜"></div><section id="neckPanel"><div class="neck-workspace"><div class="neck-console"><div class="neck-chord"><div id="chordLeft"><button id="wholeNeck" aria-pressed="false" title="開放弦から24フレットまで表示">指板全体</button><button id="chordTab" title="現在の指板の位置をTab譜で表示">Tab</button></div><div id="neckChord" class="neck-chord-value" aria-live="polite">—</div><div id="chordActions"><button id="chordPlay" title="再生／停止" aria-label="再生">▶</button><button id="sectionPrev" title="前のコード区間" aria-label="前のコード区間">≪</button><button id="sectionNext" title="次のコード区間" aria-label="次のコード区間">≫</button><button id="sectionSelect" aria-pressed="false">選択</button><select id="sectionCount" aria-label="まとめて選択するコード区間数" title="選択するコード区間数"><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option></select><button id="neckLoop" type="button" aria-label="範囲をループ" aria-pressed="false" title="範囲をループ：オフ"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10a8 8 0 1 0-1 7M20 4v6h-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div></div></div><div class="neck"><div class="opens" id="opens"></div><div class="neck-scroll" id="neckScroll"><div class="frets" id="frets"></div></div></div></div></section>
+<div id="practice"><div id="score" aria-label="4弦ベースのタブ譜"></div><section id="neckPanel"><div class="neck-workspace"><div class="neck-console"><div class="neck-chord"><div id="chordLeft"><button id="wholeNeck" aria-pressed="false" title="開放弦から24フレットまで表示">指板全体</button></div><div id="neckChord" class="neck-chord-value" aria-live="polite">—</div><div id="chordActions"><button id="chordPlay" title="再生／停止" aria-label="再生">▶</button><button id="sectionPrev" title="前のコード区間" aria-label="前のコード区間">≪</button><button id="sectionNext" title="次のコード区間" aria-label="次のコード区間">≫</button><button id="sectionSelect" aria-pressed="false">選択</button><select id="sectionCount" aria-label="まとめて選択するコード区間数" title="選択するコード区間数"><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option></select><button id="neckLoop" type="button" aria-label="範囲をループ" aria-pressed="false" title="範囲をループ：オフ"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10a8 8 0 1 0-1 7M20 4v6h-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div></div></div><div class="neck"><div class="opens" id="opens"></div><div class="neck-scroll" id="neckScroll"><div class="frets" id="frets"></div></div></div></div></section>
 <nav id="controls" aria-label="練習操作"><button data-view="home">TOP</button><button id="switchView">Fingerboard</button><button class="primary tabOnly" id="play">▶ 再生</button><button class="tabOnly" id="tabLoop" type="button" aria-label="範囲をループ" aria-pressed="false" title="範囲をループ：オフ"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10a8 8 0 1 0-1 7M20 4v6h-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button id="rewind" class="rewind" title="曲の先頭に戻る（選択解除）" aria-label="曲の先頭に戻る"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4v16M19 5L8 12l11 7Z" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button>
 <label>速度 <select id="speed"><option value=".25">25%</option><option value=".5">50%</option><option value=".75">75%</option><option value="1" selected>100%</option><option value="1.25">125%</option><option value="current" hidden></option><option value="custom">任意のBPM</option></select></label>
 <span>再生小節 <output id="selectionMeasure">1</output></span>
@@ -793,7 +798,7 @@ function renderScore(){
   layout.scrollTop=Math.max(0,((Number.isFinite(ink.top)?ink.top:layout.rowTop)-topInset-12)*scale);
   layout.scrollBottom=((Number.isFinite(ink.bottom)?ink.bottom:layout.rowTop+rowHeight)-topInset+12)*scale;
  }
- host.style.setProperty('--two-rows',Math.ceil(((rowInk[Math.min(1,rows.length-1)]?.bottom||rowHeight*2)-topInset+8)*scale+2)+'px');host.dataset.renderState='ready';host.dataset.engine='VexFlow 4.2.5';
+ host.dataset.renderState='ready';host.dataset.engine='VexFlow 4.2.5';
  }catch(e){host.dataset.renderState='error';$('status').textContent='譜面の作成に失敗しました：'+e.message;console.error(e);}
  host.scrollTop=top;host.scrollLeft=0;
 }
@@ -1124,7 +1129,6 @@ function showView(view){
 }
 document.querySelectorAll('button[data-view]').forEach(b=>b.onclick=()=>showView(b.dataset.view));
 $('switchView').onclick=()=>showView(scoreVisible?'neck':'tab');
-$('chordTab').onclick=()=>showView('tab');
 $('open').onclick=()=>$('file').click();
 $('file').onchange=async e=>{
  const file=e.target.files[0];if(!file)return;
