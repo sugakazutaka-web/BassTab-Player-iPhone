@@ -432,6 +432,21 @@ function selectionOrder(a,b){const rank=n=>{const i=notes.findIndex(x=>x.id===(n
 function selectionEnds(){const chosen=selection.map(id=>items.find(n=>n.id===id)).filter(Boolean).sort(selectionOrder);return chosen.length?[chosen[0],chosen.at(-1)]:null;}
 function bounds(){if(sectionPractice?.range)return sectionPractice.range.slice();let ends=selectionEnds();if(!ends)return [0,trackEnd()];if(selection.length===1)return [ends[0].tick,trackEnd()];let [a,b]=ends,lo=Math.min(a.tick,b.tick),hi=Math.max(a.tick,b.tick);return [lo,Math.max(a.tick+a.duration,b.tick+b.duration,...notes.filter(n=>n.tick>=lo&&n.tick<=hi).map(n=>n.tick+n.duration))];}
 function selected(n){if(!selection.length)return true;if(selection.explicit||selection.length===1)return selection.includes(n.id);const ends=selectionEnds();return !!ends&&selectionOrder(n,ends[0])>=0&&selectionOrder(n,ends[1])<=0;}
+function refreshScoreSelection(){
+ const ids=new Set(selection.length?items.filter(selected).map(n=>n.id):[]);
+ for(const button of $('score').querySelectorAll('.engine-hit')){
+  const id=Number(button.dataset.id),active=ids.has(id);
+  button.classList.toggle('selected',active);
+  button.classList.toggle('range-selected',active&&selection.length>1);
+  button.classList.toggle('endpoint',selection.includes(id));
+ }
+ neckPaintKey='';paintNeck();
+}
+function clearTabSelection(){
+ if(!selection.length)return;
+ sectionPractice=null;syncSectionMenu();stop();selection=[];focusId=null;
+ refreshScoreSelection();
+}
 function selectNote(id,extend=false,additive=false){
  const item=items.find(n=>n.id===id);if(!item)return;
  sectionPractice=null;syncSectionMenu();stop();
@@ -446,8 +461,8 @@ function selectNote(id,extend=false,additive=false){
   else selection=[id];
   focusId=id;
  }
- render();$('score').querySelector?.(`[data-id="${focusId}"]`)?.focus({preventScroll:true});
- if(selection.length>1){const start=bounds()[0];scrollScoreToLayout(scoreLayouts.find(m=>start>=m.t&&start<m.e),true);}
+ refreshScoreSelection();
+ $('score').querySelector?.(`[data-id="${focusId}"]`)?.focus({preventScroll:true});
  if(selection.includes(id)&&!item.rest)preview(soundingPitch(item),noteVelocity(item),noteArt(item));
 }
 function techniquePlacement(a,b){
@@ -854,9 +869,19 @@ function renderScore(){
 function installVexInteractions(plans){
  const host=$('engineInteractions');
  tapRows=[];
+ for(const p of plans){
+  const stave=p.stave,right=stave.getX()+stave.getWidth();
+  const row=tapRows[p.rowIndex]??={top:stave.getYForLine(0),bottom:stave.getYForLine(3),left:stave.getX(),right,points:[]};
+  row.right=right;
+ }
  for(const p of plans)for(const e of p.events){
  if(e.hidden)continue;
  const entries=e.rest?[{id:e.restId,y:e.vf.getYs()[0],label:'Rest'}]:e.notes.map((n,i)=>({id:n.id,y:e.vf.getYs()[i],label:`${noteName(pitch(n))} · ${n.pos?'String '+(n.pos.s+1)+', fret '+n.pos.f:'No playable position'}`}));
+ const glyphIds=entries.filter(entry=>entry.id!==undefined).map(entry=>entry.id);
+ if(glyphIds.length){
+  const glyph=e.vf.getSVGElement?.();
+  glyph?.querySelectorAll('.vf-notehead,.vf-stem,.vf-flag').forEach(part=>part.setAttribute('data-glyph-ids',glyphIds.join(',')));
+ }
  for(const entry of entries){if(entry.id===undefined)continue;const item=items.find(n=>n.id===entry.id);if(!item)continue;const button=document.createElement('button');button.className='note engine-hit'+(selection.length&&selected(item)?(selection.length>1?' selected range-selected':' selected'):'')+(selection.includes(entry.id)?' endpoint':'');button.dataset.id=entry.id;button.dataset.onset=e.tick;button.setAttribute('aria-label',entry.label);button.title=entry.label;Object.assign(button.style,{left:e.vf.getAbsoluteX()-5+'px',top:entry.y-8+'px',width:Math.max(20,e.vf.getGlyphWidth()+10)+'px',height:'16px'});recordTap(p,e.vf.getAbsoluteX(),entry.y,entry.id);button.onclick=ev=>selectNote(entry.id,ev.shiftKey,ev.metaKey);button.onkeydown=ev=>{if(ev.key==='Enter'){ev.preventDefault();selectNote(entry.id,ev.shiftKey,ev.metaKey);}};host.append(button);}
  }
  for(const p of plans)for(const e of p.events)for(const group of e.graceGroups||[])group.grace.forEach((vf,i)=>{
@@ -1225,8 +1250,7 @@ $('tabLoop').onclick=$('neckLoop').onclick=()=>{
 };
 let tapRows=[];
 function recordTap(plan,x,y,id){
- const row=tapRows[plan.rowIndex]??={top:plan.rowTop,points:[]};
- row.points.push({x,y,id});
+ tapRows[plan.rowIndex].points.push({x,y,id});
 }
 $('score').addEventListener('click',event=>{
  if(event.target.closest('.engine-hit'))return;
@@ -1234,8 +1258,15 @@ $('score').addEventListener('click',event=>{
  if(!matrix)return;
  const point=svg.createSVGPoint();point.x=event.clientX;point.y=event.clientY;
  const local=point.matrixTransform(matrix.inverse());
- const row=tapRows.filter(Boolean).findLast(r=>r.top<=local.y);
- if(!row||local.y>=row.top+(currentTrack().rehearsalMarks?.length?220:184))return;
+ const glyph=event.target.closest('[data-glyph-ids]');
+ if(glyph){
+  const ids=new Set(glyph.dataset.glyphIds.split(',').map(Number));
+  const rowPoints=tapRows.flatMap(row=>row.points).filter(p=>ids.has(p.id));
+  const hit=rowPoints.reduce((best,p)=>!best||Math.abs(p.y-local.y)<Math.abs(best.y-local.y)?p:best,null);
+  if(hit){selectNote(hit.id,event.shiftKey,event.metaKey);return;}
+ }
+ const row=tapRows.find(r=>local.y>=r.top&&local.y<=r.bottom&&local.x>=r.left&&local.x<=r.right);
+ if(!row){clearTabSelection();return;}
  let best=null,dx=Infinity,dy=Infinity;
  for(const p of row.points){
   const x=Math.abs(local.x-p.x),y=Math.abs(local.y-p.y);
@@ -1246,7 +1277,7 @@ $('score').addEventListener('click',event=>{
 $('screen').addEventListener('click',event=>{
  if(!scoreVisible||!selection.length||event.composedPath().includes($('score')))return;
  if(event.target.closest('button,select,input,label,.bar-picker'))return;
- sectionPractice=null;syncSectionMenu();stop();selection=[];focusId=null;render();
+ clearTabSelection();
 });
 $('swing').onclick=toggleSwing;
 $('sectionSelect').onclick=toggleSectionPractice;
