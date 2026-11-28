@@ -445,6 +445,7 @@ function refreshScoreSelection(){
 function clearTabSelection(){
  if(!selection.length)return;
  sectionPractice=null;syncSectionMenu();stop();selection=[];focusId=null;
+ pausedTick=playbackTick||null;
  refreshScoreSelection();
 }
 function selectNote(id,extend=false,additive=false){
@@ -993,11 +994,14 @@ function endSectionPractice(){
 }
 function currentChord(){if(!playing&&frozenNeck)return frozenNeck.chord;return displayChordAt(playing?playbackTick:pausedTick??bounds()[0]);}
 function buildNeck(){let opens='',frets='';for(let s=0;s<4;s++)opens+=`<div class="open-cell"><small>${STR[s]}</small><button class="cell s${s}" data-s="${s}" data-f="0" aria-label="String ${s+1}, open ${noteName(OPEN[s])}"><span class="dot">0</span></button></div>`;for(let f=1;f<=24;f++){frets+=`<div class="fret"><div class="fret-label"><span class="${[3,5,7,9,12,15,17,19,21,24].includes(f)?'fret-marker':''}">${f}</span></div>`;for(let s=0;s<4;s++)frets+=`<button class="cell s${s}" data-s="${s}" data-f="${f}" aria-label="String ${s+1}, fret ${f} ${noteName(OPEN[s]+f)}"><span class="dot"></span></button>`;frets+='</div>';}$('opens').innerHTML=opens;$('frets').innerHTML=frets;bindFretButtons();}
+function playbackBarIndex(list){
+ const tick=Math.max(0,Number(playbackTick)||0);
+ const index=list.findIndex(bar=>tick>=bar.t&&tick<bar.e);
+ return index>=0?index:list.length-1;
+}
 function playbackMeasureLabel(){
- const tick=Math.max(0,Number(playbackTick)||0);if(tick===0)return '1';
- const list=bars(),index=list.findIndex(m=>tick>=m.t&&tick<m.e);
- if(index>=0)return String(list[index].number??index+1);
- return list.length?String(list.at(-1).number??list.length):'1';
+ const list=bars(),index=playbackBarIndex(list);
+ return String(list[index]?.number??Math.max(1,index+1));
 }
 function updatePlaybackMeasure(){const label=playbackMeasureLabel();if($('selectionMeasure').textContent!==label)$('selectionMeasure').textContent=label;}
 
@@ -1227,9 +1231,8 @@ function setBarMenu(open){
 }
 $('selectionMeasure').onclick=()=>setBarMenu($('barMoves').hidden);
 function moveBar(direction){
- const list=bars(),tick=displayedTick();
- const index=list.findIndex(b=>tick>=b.t&&tick<b.e);
- const target=Math.max(0,Math.min(list.length-1,(index<0?list.length-1:index)+direction));
+ const list=bars(),index=playbackBarIndex(list);
+ const target=Math.max(0,Math.min(list.length-1,index+direction));
  if(!list.length||target===index)return;
  const resume=playing;
  stop();sectionPractice=null;syncSectionMenu();selection=[];focusId=null;
